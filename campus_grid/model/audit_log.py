@@ -1,6 +1,7 @@
 from datetime import datetime, timezone
-from typing import Any, Dict, Optional, TYPE_CHECKING
-from sqlalchemy import DateTime, ForeignKey, Integer, JSON, String, func
+from typing import TYPE_CHECKING, Any, Dict, Optional
+
+from sqlalchemy import JSON, DateTime, ForeignKey, Integer, String, func
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from campus_grid.model.base_model import Base

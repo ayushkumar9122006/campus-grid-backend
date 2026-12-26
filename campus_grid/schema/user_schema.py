@@ -1,5 +1,6 @@
 from datetime import datetime
 from typing import Optional
+
 from pydantic import Field, field_validator
 
 from campus_grid.model.user import UserRole

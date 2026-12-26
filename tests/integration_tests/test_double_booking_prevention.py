@@ -103,7 +103,9 @@ def test_single_quantity_resource_double_booking_prevention(client, student_auth
     assert after_resp.status_code == 201
 
 
-def test_multi_quantity_resource_capacity_limits(client, student_auth_headers, student2_auth_headers, faculty_auth_headers):
+def test_multi_quantity_resource_capacity_limits(
+    client, student_auth_headers, student2_auth_headers, faculty_auth_headers
+):
     # Sony FX3 Cinema Camera Kit has total_quantity = 2
     res_list = client.get("/api/v1/resources", headers=student_auth_headers).json()["items"]
     camera = [r for r in res_list if "Sony FX3" in r["name"]][0]

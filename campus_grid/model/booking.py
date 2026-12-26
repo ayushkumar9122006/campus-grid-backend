@@ -1,14 +1,17 @@
 import enum
 from datetime import datetime
 from typing import TYPE_CHECKING
-from sqlalchemy import DateTime, Enum as SAEnum, ForeignKey, Integer
+
+from sqlalchemy import DateTime
+from sqlalchemy import Enum as SAEnum
+from sqlalchemy import ForeignKey, Integer
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from campus_grid.model.base_model import TimeStampedModel
 
 if TYPE_CHECKING:
-    from campus_grid.model.user import User
     from campus_grid.model.resource import Resource
+    from campus_grid.model.user import User
 
 
 class BookingStatus(str, enum.Enum):

@@ -1,13 +1,16 @@
 import enum
-from typing import List, TYPE_CHECKING
-from sqlalchemy import Boolean, Enum as SAEnum, Integer, String
+from typing import TYPE_CHECKING, List
+
+from sqlalchemy import Boolean
+from sqlalchemy import Enum as SAEnum
+from sqlalchemy import Integer, String
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from campus_grid.model.base_model import TimeStampedModel
 
 if TYPE_CHECKING:
-    from campus_grid.model.booking import Booking
     from campus_grid.model.audit_log import AuditLog
+    from campus_grid.model.booking import Booking
 
 
 class UserRole(str, enum.Enum):

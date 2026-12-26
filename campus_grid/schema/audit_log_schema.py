@@ -1,5 +1,6 @@
 from datetime import datetime
 from typing import Any, Dict, Optional
+
 from pydantic import Field
 
 from campus_grid.schema.base_schema import BaseSchema

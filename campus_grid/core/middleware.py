@@ -1,4 +1,5 @@
 from functools import wraps
+
 from loguru import logger
 
 from campus_grid.services.base_service import BaseService
@@ -6,6 +7,7 @@ from campus_grid.services.base_service import BaseService
 
 def inject(func):
     """Wrapper ensuring service scoped sessions are properly closed post-request."""
+
     @wraps(func)
     def wrapper(*args, **kwargs):
         result = func(*args, **kwargs)

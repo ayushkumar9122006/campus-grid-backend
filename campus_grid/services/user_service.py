@@ -1,5 +1,5 @@
 import math
-from typing import Dict, Any
+from typing import Any, Dict
 
 from campus_grid.core.exceptions import NotFoundError
 from campus_grid.model.user import User

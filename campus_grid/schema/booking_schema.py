@@ -1,5 +1,6 @@
 from datetime import datetime, timezone
 from typing import Optional
+
 from pydantic import Field, model_validator
 
 from campus_grid.model.booking import BookingStatus

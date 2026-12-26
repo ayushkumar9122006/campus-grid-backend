@@ -1,4 +1,5 @@
 from typing import Any, Generic, TypeVar
+
 from campus_grid.repository.base_repository import BaseRepository
 
 T = TypeVar("T")

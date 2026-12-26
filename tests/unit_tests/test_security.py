@@ -1,4 +1,5 @@
 from datetime import timedelta
+
 from campus_grid.core.security import (
     create_access_token,
     decode_jwt,
