@@ -1,5 +1,5 @@
 from datetime import timedelta
-from typing import Dict, Any
+from typing import Any, Dict
 
 from campus_grid.core.config import configs
 from campus_grid.core.exceptions import AuthError, DuplicatedError

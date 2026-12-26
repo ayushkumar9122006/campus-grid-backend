@@ -1,4 +1,5 @@
 from typing import Callable, List
+
 from dependency_injector.wiring import Provide, inject
 from fastapi import Depends
 from jose import jwt
@@ -41,6 +42,7 @@ def get_current_active_user(current_user: User = Depends(get_current_user)) -> U
 
 def require_roles(*allowed_roles: UserRole) -> Callable[..., User]:
     """Dependency factory generating role-based permission gates."""
+
     def role_checker(current_user: User = Depends(get_current_active_user)) -> User:
         if current_user.role not in allowed_roles:
             role_names = ", ".join([r.value for r in allowed_roles])

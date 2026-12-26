@@ -1,5 +1,6 @@
 from contextlib import AbstractContextManager
 from typing import Callable, Optional
+
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 

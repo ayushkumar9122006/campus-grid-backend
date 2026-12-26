@@ -1,7 +1,7 @@
 import math
+from contextlib import AbstractContextManager
 from datetime import datetime
 from typing import Any, Callable, Dict, List, Optional
-from contextlib import AbstractContextManager
 
 from sqlalchemy.orm import Session
 
@@ -187,7 +187,9 @@ class BookingService(BaseService[Booking]):
                 raise PermissionDeniedError(detail="Students are only authorized to return their own bookings")
 
             if booking.status != BookingStatus.APPROVED:
-                raise ValidationError(detail=f"Only approved reservations can be returned (current: '{booking.status.value}')")
+                raise ValidationError(
+                    detail=f"Only approved reservations can be returned (current: '{booking.status.value}')"
+                )
 
             booking.status = BookingStatus.RETURNED
             self.audit_log_repository.log(

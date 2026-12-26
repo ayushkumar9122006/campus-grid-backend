@@ -1,9 +1,9 @@
-from campus_grid.schema.base_schema import BaseSchema, MessageResponse, PaginatedResponse, PaginationQuery
-from campus_grid.schema.user_schema import UserLogin, UserRegister, UserResponse, UserRoleUpdate
-from campus_grid.schema.resource_schema import ResourceCreate, ResourceResponse, ResourceUpdate
-from campus_grid.schema.booking_schema import BookingCreate, BookingResponse, BookingStatusUpdate
 from campus_grid.schema.audit_log_schema import AuditLogCreate, AuditLogResponse
 from campus_grid.schema.auth_schema import TokenResponse
+from campus_grid.schema.base_schema import BaseSchema, MessageResponse, PaginatedResponse, PaginationQuery
+from campus_grid.schema.booking_schema import BookingCreate, BookingResponse, BookingStatusUpdate
+from campus_grid.schema.resource_schema import ResourceCreate, ResourceResponse, ResourceUpdate
+from campus_grid.schema.user_schema import UserLogin, UserRegister, UserResponse, UserRoleUpdate
 
 __all__ = [
     "BaseSchema",

@@ -1,6 +1,7 @@
 from contextlib import AbstractContextManager
 from datetime import datetime
 from typing import Callable, List, Optional
+
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session, joinedload
 
@@ -21,14 +22,11 @@ class BookingRepository(BaseRepository[Booking]):
         exclude_booking_id: Optional[int] = None,
     ) -> int:
         """Count active reservations overlapping with [start_time, end_time] for the resource."""
-        stmt = (
-            select(func.count(Booking.id))
-            .where(
-                Booking.resource_id == resource_id,
-                Booking.status.in_([BookingStatus.PENDING, BookingStatus.APPROVED]),
-                Booking.start_time < end_time,
-                Booking.end_time > start_time,
-            )
+        stmt = select(func.count(Booking.id)).where(
+            Booking.resource_id == resource_id,
+            Booking.status.in_([BookingStatus.PENDING, BookingStatus.APPROVED]),
+            Booking.start_time < end_time,
+            Booking.end_time > start_time,
         )
         if exclude_booking_id is not None:
             stmt = stmt.where(Booking.id != exclude_booking_id)
@@ -56,10 +54,7 @@ class BookingRepository(BaseRepository[Booking]):
         limit: int = 20,
     ) -> List[Booking]:
         with self.session_factory() as session:
-            stmt = (
-                select(Booking)
-                .options(joinedload(Booking.resource), joinedload(Booking.user))
-            )
+            stmt = select(Booking).options(joinedload(Booking.resource), joinedload(Booking.user))
             if status is not None:
                 stmt = stmt.where(Booking.status == status)
             if resource_id is not None:
