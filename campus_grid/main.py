@@ -41,7 +41,8 @@ class AppCreator:
             self.app.add_middleware(
                 CORSMiddleware,
                 allow_origins=[str(origin) for origin in configs.BACKEND_CORS_ORIGINS],
-                allow_credentials=True,
+                # Auth uses bearer tokens; never combine credentials with a wildcard origin
+                allow_credentials="*" not in configs.BACKEND_CORS_ORIGINS,
                 allow_methods=["*"],
                 allow_headers=["*"],
             )

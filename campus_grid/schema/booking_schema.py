@@ -17,11 +17,13 @@ class BookingCreate(BaseSchema):
         start = self.start_time
         end = self.end_time
 
-        # Ensure datetime comparison works regardless of timezone attachment
+        # Naive timestamps are treated as UTC; everything is stored as UTC so overlaps compare correctly
         if start.tzinfo is None:
             start = start.replace(tzinfo=timezone.utc)
         if end.tzinfo is None:
             end = end.replace(tzinfo=timezone.utc)
+        self.start_time = start = start.astimezone(timezone.utc)
+        self.end_time = end = end.astimezone(timezone.utc)
 
         if end <= start:
             raise ValueError("end_time must be strictly after start_time")

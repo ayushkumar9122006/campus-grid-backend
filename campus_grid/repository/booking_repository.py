@@ -3,7 +3,7 @@ from datetime import datetime
 from typing import Callable, List, Optional
 
 from sqlalchemy import func, select
-from sqlalchemy.orm import Session, joinedload
+from sqlalchemy.orm import Session
 
 from campus_grid.model.booking import Booking, BookingStatus
 from campus_grid.repository.base_repository import BaseRepository
@@ -33,17 +33,11 @@ class BookingRepository(BaseRepository[Booking]):
 
         return session.scalar(stmt) or 0
 
-    def get_user_bookings(self, user_id: int, offset: int = 0, limit: int = 20) -> List[Booking]:
-        with self.session_factory() as session:
-            stmt = (
-                select(Booking)
-                .options(joinedload(Booking.resource), joinedload(Booking.user))
-                .where(Booking.user_id == user_id)
-                .order_by(Booking.id.desc())
-                .offset(offset)
-                .limit(limit)
-            )
-            return list(session.scalars(stmt).all())
+    def get_by_id_locked(self, session: Session, booking_id: int) -> Optional[Booking]:
+        """Lock the booking row and reload it, so status checks see the latest committed state."""
+        stmt = select(Booking).where(Booking.id == booking_id).execution_options(populate_existing=True)
+        # SQLite has no row locks and SQLAlchemy omits the clause there
+        return session.scalar(stmt.with_for_update(of=Booking))
 
     def list_all_bookings(
         self,
@@ -54,7 +48,7 @@ class BookingRepository(BaseRepository[Booking]):
         limit: int = 20,
     ) -> List[Booking]:
         with self.session_factory() as session:
-            stmt = select(Booking).options(joinedload(Booking.resource), joinedload(Booking.user))
+            stmt = select(Booking)
             if status is not None:
                 stmt = stmt.where(Booking.status == status)
             if resource_id is not None:

@@ -1,5 +1,5 @@
 from contextlib import AbstractContextManager, contextmanager
-from typing import Any, Callable, Generator
+from typing import Callable, Generator
 
 from sqlalchemy import create_engine
 from sqlalchemy.orm import Session, scoped_session, sessionmaker

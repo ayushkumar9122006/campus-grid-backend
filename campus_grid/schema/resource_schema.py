@@ -1,18 +1,22 @@
 from datetime import datetime
 from typing import Optional
 
-from pydantic import Field, field_validator, model_validator
+from pydantic import ConfigDict, Field, field_validator, model_validator
 
-from campus_grid.model.resource import ResourceCategory, ResourceStatus
+from campus_grid.model.resource import ResourceStatus
 from campus_grid.schema.base_schema import BaseSchema
 
 
 class ResourceCreate(BaseSchema):
+    model_config = ConfigDict(use_enum_values=True, validate_default=True)
+
     name: str = Field(..., min_length=2, max_length=255, description="Resource display name")
     category: str = Field(..., description="Category, e.g. lab_equipment, media_gear, facility")
     total_quantity: int = Field(default=1, ge=1, description="Total units available across campus")
     available_quantity: Optional[int] = Field(default=None, ge=0, description="Available unreserved units")
-    status: str = Field(default=ResourceStatus.AVAILABLE.value, description="Status: available, maintenance, retired")
+    status: ResourceStatus = Field(
+        default=ResourceStatus.AVAILABLE, description="Status: available, maintenance, retired"
+    )
 
     @field_validator("name")
     @classmethod
@@ -32,11 +36,13 @@ class ResourceCreate(BaseSchema):
 
 
 class ResourceUpdate(BaseSchema):
+    model_config = ConfigDict(use_enum_values=True, validate_default=True)
+
     name: Optional[str] = Field(default=None, min_length=2, max_length=255)
     category: Optional[str] = None
     total_quantity: Optional[int] = Field(default=None, ge=1)
     available_quantity: Optional[int] = Field(default=None, ge=0)
-    status: Optional[str] = None
+    status: Optional[ResourceStatus] = None
 
     @model_validator(mode="after")
     def validate_quantities(self) -> "ResourceUpdate":

@@ -1,10 +1,11 @@
 from datetime import timedelta
-from typing import Any, Dict
+
+from sqlalchemy.exc import IntegrityError
 
 from campus_grid.core.config import configs
-from campus_grid.core.exceptions import AuthError, DuplicatedError
+from campus_grid.core.exceptions import AuthError, DuplicatedError, PermissionDeniedError
 from campus_grid.core.security import create_access_token, get_password_hash, verify_password
-from campus_grid.model.user import User
+from campus_grid.model.user import User, UserRole
 from campus_grid.repository.audit_log_repository import AuditLogRepository
 from campus_grid.repository.user_repository import UserRepository
 from campus_grid.schema.auth_schema import TokenResponse
@@ -19,6 +20,10 @@ class AuthService(BaseService[User]):
         self.audit_log_repository = audit_log_repository
 
     def sign_up(self, user_info: UserRegister) -> User:
+        # Sign-up is public, so elevated roles must be granted by an admin afterwards
+        if user_info.role != UserRole.STUDENT:
+            raise PermissionDeniedError(detail="Only student accounts can be self-registered")
+
         existing = self.user_repository.get_by_email(user_info.email)
         if existing:
             raise DuplicatedError(detail=f"Email '{user_info.email}' is already registered")
@@ -33,7 +38,11 @@ class AuthService(BaseService[User]):
 
         with self.user_repository.session_factory() as session:
             session.add(user)
-            session.flush()
+            try:
+                session.flush()
+            except IntegrityError:
+                # A concurrent sign-up took the email after the check above
+                raise DuplicatedError(detail=f"Email '{user_info.email}' is already registered")
             self.audit_log_repository.log(
                 session=session,
                 user_id=user.id,

@@ -4,7 +4,7 @@ import pytest
 from pydantic import ValidationError
 
 from campus_grid.schema.booking_schema import BookingCreate
-from campus_grid.schema.resource_schema import ResourceCreate, ResourceUpdate
+from campus_grid.schema.resource_schema import ResourceCreate
 from campus_grid.schema.user_schema import UserRegister
 
 

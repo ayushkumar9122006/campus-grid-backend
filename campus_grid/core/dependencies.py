@@ -1,4 +1,4 @@
-from typing import Callable, List
+from typing import Callable
 
 from dependency_injector.wiring import Provide, inject
 from fastapi import Depends
