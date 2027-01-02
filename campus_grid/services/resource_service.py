@@ -1,8 +1,8 @@
 import math
 from typing import Any, Dict, Optional
 
-from campus_grid.core.exceptions import NotFoundError
-from campus_grid.model.resource import Resource, ResourceStatus
+from campus_grid.core.exceptions import NotFoundError, ValidationError
+from campus_grid.model.resource import Resource
 from campus_grid.model.user import User
 from campus_grid.repository.audit_log_repository import AuditLogRepository
 from campus_grid.repository.resource_repository import ResourceRepository
@@ -21,7 +21,7 @@ class ResourceService(BaseService[Resource]):
             name=resource_in.name,
             category=resource_in.category,
             total_quantity=resource_in.total_quantity,
-            available_quantity=resource_in.available_quantity or resource_in.total_quantity,
+            available_quantity=resource_in.available_quantity,
             status=resource_in.status,
         )
 
@@ -78,6 +78,14 @@ class ResourceService(BaseService[Resource]):
         update_data = resource_in.model_dump(exclude_unset=True)
         if not update_data:
             return resource
+
+        # A partial update must not leave more units available than exist
+        new_total = update_data.get("total_quantity") or resource.total_quantity
+        if update_data.get("available_quantity") is None:
+            if resource.available_quantity > new_total:
+                update_data["available_quantity"] = new_total
+        elif update_data["available_quantity"] > new_total:
+            raise ValidationError(detail="available_quantity cannot exceed total_quantity")
 
         updated = self.resource_repository.update(resource_id, update_data)
         if not updated:

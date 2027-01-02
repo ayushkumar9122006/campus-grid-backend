@@ -1,7 +1,6 @@
 import math
 from contextlib import AbstractContextManager
-from datetime import datetime
-from typing import Any, Callable, Dict, List, Optional
+from typing import Any, Callable, Dict, Optional
 
 from sqlalchemy.orm import Session
 
@@ -13,7 +12,7 @@ from campus_grid.core.exceptions import (
     ValidationError,
 )
 from campus_grid.model.booking import Booking, BookingStatus
-from campus_grid.model.resource import Resource, ResourceStatus
+from campus_grid.model.resource import ResourceStatus
 from campus_grid.model.user import User, UserRole
 from campus_grid.repository.audit_log_repository import AuditLogRepository
 from campus_grid.repository.booking_repository import BookingRepository
@@ -118,13 +117,14 @@ class BookingService(BaseService[Booking]):
             if not booking:
                 raise NotFoundError(detail=f"Booking with ID {booking_id} not found")
 
+            # Lock the resource, then the booking, so a concurrent cancel or approve cannot be overwritten
+            resource = self.resource_repository.get_by_id_locked(session, booking.resource_id)
+            booking = self.booking_repository.get_by_id_locked(session, booking_id)
+            if not resource or not booking:
+                raise NotFoundError(detail=f"Booking with ID {booking_id} not found")
+
             if booking.status != BookingStatus.PENDING:
                 raise ValidationError(detail=f"Cannot approve booking in '{booking.status.value}' status")
-
-            # Lock resource & re-verify slot availability
-            resource = self.resource_repository.get_by_id_locked(session, booking.resource_id)
-            if not resource:
-                raise NotFoundError(detail=f"Associated resource {booking.resource_id} not found")
 
             other_overlaps = self.booking_repository.count_overlapping_bookings(
                 session=session,
@@ -154,7 +154,7 @@ class BookingService(BaseService[Booking]):
     def cancel_booking(self, booking_id: int, actor: User) -> Booking:
         """Cancel a booking. Students can cancel their own; Faculty/Admin can cancel any."""
         with self.session_factory() as session:
-            booking = session.get(Booking, booking_id)
+            booking = self.booking_repository.get_by_id_locked(session, booking_id)
             if not booking:
                 raise NotFoundError(detail=f"Booking with ID {booking_id} not found")
 
@@ -179,7 +179,7 @@ class BookingService(BaseService[Booking]):
     def return_booking(self, booking_id: int, actor: User) -> Booking:
         """Mark an approved booking as returned."""
         with self.session_factory() as session:
-            booking = session.get(Booking, booking_id)
+            booking = self.booking_repository.get_by_id_locked(session, booking_id)
             if not booking:
                 raise NotFoundError(detail=f"Booking with ID {booking_id} not found")
 
@@ -214,12 +214,13 @@ class BookingService(BaseService[Booking]):
         current_user: User,
         status: Optional[BookingStatus] = None,
         resource_id: Optional[int] = None,
+        own_only: bool = False,
         page: int = 1,
         page_size: int = 20,
     ) -> Dict[str, Any]:
         offset = (page - 1) * page_size
         # RBAC: students can ONLY ever see their own bookings
-        effective_user_id = current_user.id if current_user.role == UserRole.STUDENT else None
+        effective_user_id = current_user.id if own_only or current_user.role == UserRole.STUDENT else None
 
         items = self.booking_repository.list_all_bookings(
             status=status,

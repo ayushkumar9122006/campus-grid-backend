@@ -10,7 +10,7 @@ from campus_grid.schema.base_schema import BaseSchema
 class UserRegister(BaseSchema):
     email: str = Field(..., description="Valid institutional email address")
     password: str = Field(..., min_length=8, description="Password minimum 8 characters")
-    role: UserRole = Field(default=UserRole.STUDENT, description="Assigned role: student, faculty, admin")
+    role: UserRole = Field(default=UserRole.STUDENT, description="Only 'student' is accepted at sign-up")
 
     @field_validator("email")
     @classmethod
@@ -25,6 +25,8 @@ class UserRegister(BaseSchema):
     def validate_password_strength(cls, v: str) -> str:
         if len(v) < 8:
             raise ValueError("Password must be at least 8 characters long")
+        if len(v.encode("utf-8")) > 72:  # bcrypt limit
+            raise ValueError("Password cannot be longer than 72 bytes")
         return v
 
 

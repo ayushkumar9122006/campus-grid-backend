@@ -13,7 +13,6 @@ def test_single_quantity_resource_double_booking_prevention(client, student_auth
     t2 = base_time + timedelta(hours=4)
     t3 = base_time + timedelta(hours=6)
     t4 = base_time + timedelta(hours=8)
-    t5 = base_time + timedelta(hours=10)
 
     # 1. Student 1 books interval [t1, t3] -> SUCCEEDS
     primary_booking = client.post(

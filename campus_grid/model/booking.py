@@ -1,6 +1,6 @@
 import enum
 from datetime import datetime
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Optional
 
 from sqlalchemy import DateTime
 from sqlalchemy import Enum as SAEnum
@@ -56,8 +56,20 @@ class Booking(TimeStampedModel):
     user: Mapped["User"] = relationship(
         "User",
         back_populates="bookings",
+        lazy="joined",
+        innerjoin=True,
     )
     resource: Mapped["Resource"] = relationship(
         "Resource",
         back_populates="bookings",
+        lazy="joined",
+        innerjoin=True,
     )
+
+    @property
+    def resource_name(self) -> Optional[str]:
+        return self.resource.name if self.resource else None
+
+    @property
+    def user_email(self) -> Optional[str]:
+        return self.user.email if self.user else None

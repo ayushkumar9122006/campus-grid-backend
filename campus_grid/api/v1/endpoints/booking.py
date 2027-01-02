@@ -68,6 +68,7 @@ def get_my_bookings(
     return service.list_bookings(
         current_user=current_user,
         status=status,
+        own_only=True,
         page=page,
         page_size=page_size,
     )

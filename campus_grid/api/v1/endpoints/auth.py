@@ -17,7 +17,7 @@ def sign_up(
     user_info: UserRegister,
     service: AuthService = Depends(Provide[Container.auth_service]),
 ):
-    """Register a new student, faculty member, or campus administrator."""
+    """Register a new student account. Faculty and admin roles are granted by an admin."""
     return service.sign_up(user_info)
 
 

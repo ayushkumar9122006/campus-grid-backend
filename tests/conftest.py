@@ -7,8 +7,9 @@ from fastapi.testclient import TestClient
 
 os.environ["ENV"] = "test"
 os.environ["DB"] = "sqlite"
+# The fixtures drop every table, so never inherit a database URL from the shell or .env.
+os.environ["DATABASE_URI_OVERRIDE"] = os.getenv("TEST_DATABASE_URL", "sqlite:///:memory:")
 
-from campus_grid.core.config import configs
 from campus_grid.core.container import Container
 from campus_grid.core.security import get_password_hash
 from campus_grid.main import AppCreator

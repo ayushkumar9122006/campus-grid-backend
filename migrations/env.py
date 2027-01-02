@@ -5,7 +5,7 @@ from alembic import context
 from sqlalchemy import engine_from_config, pool
 
 from campus_grid.core.config import configs
-from campus_grid.model import Base, User, Resource, Booking, AuditLog
+from campus_grid.model import Base  # importing the package registers every table
 
 cmd_kwargs = context.get_x_argument(as_dictionary=True)
 if "ENV" in cmd_kwargs:
@@ -16,7 +16,7 @@ else:
 
 config = context.config
 if not config.get_main_option("sqlalchemy.url"):
-    config.set_main_option("sqlalchemy.url", configs.DATABASE_URI)
+    config.set_main_option("sqlalchemy.url", configs.DATABASE_URI.replace("%", "%%"))
 
 if config.config_file_name is not None:
     fileConfig(config.config_file_name)

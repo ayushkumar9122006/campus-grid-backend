@@ -1,5 +1,6 @@
 import os
 from typing import List, Optional
+from urllib.parse import quote_plus
 
 from dotenv import load_dotenv
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -51,8 +52,10 @@ class Configs(BaseSettings):
     def DATABASE_URI(self) -> str:
         override = self.DATABASE_URI_OVERRIDE or os.getenv("DATABASE_URL")
         if override:
-            if override.startswith("postgres://"):
-                override = override.replace("postgres://", "postgresql://", 1)
+            # Hosting providers omit the driver, and SQLAlchemy's default differs between 2.0 and 2.1
+            for prefix in ("postgres://", "postgresql://"):
+                if override.startswith(prefix):
+                    return override.replace(prefix, "postgresql+psycopg://", 1)
             return override
 
         if self.ENV == "test":
@@ -64,13 +67,13 @@ class Configs(BaseSettings):
         if self.DB == "postgresql":
             db_name = self.DB_NAME or f"campusgrid_{self.ENV}"
             user = self.DB_USER or "postgres"
-            password = f":{self.DB_PASSWORD}" if self.DB_PASSWORD else ""
-            return f"postgresql://{user}{password}@{self.DB_HOST}:{self.DB_PORT}/{db_name}"
+            password = f":{quote_plus(self.DB_PASSWORD)}" if self.DB_PASSWORD else ""
+            return f"postgresql+psycopg://{user}{password}@{self.DB_HOST}:{self.DB_PORT}/{db_name}"
 
         if self.DB == "mysql":
             db_name = self.DB_NAME or f"campusgrid_{self.ENV}"
             user = self.DB_USER or "root"
-            password = f":{self.DB_PASSWORD}" if self.DB_PASSWORD else ""
+            password = f":{quote_plus(self.DB_PASSWORD)}" if self.DB_PASSWORD else ""
             return f"mysql+pymysql://{user}{password}@{self.DB_HOST}:{self.DB_PORT}/{db_name}"
 
         return f"sqlite:///{self.PROJECT_ROOT}/campus_grid.db"
